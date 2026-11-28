@@ -1,30 +1,43 @@
 .dx {
-  /* light (default) */
-  --dx-bg: radial-gradient(120% 80% at 50% 0%, #f6f3ef 0%, #eeeae5 70%);
+  /* light (default): warm grey wall, white stone surround, bright room behind the door */
+  --dx-bg: radial-gradient(70% 55% at 50% 10%, #efebe6 0%, #dedad5 55%, #d3cfca 100%);
   --dx-fg: #1a1717;
-  --dx-eyebrow: #6b6560;
   --dx-h2: #1a1717;
-  --dx-glow: rgba(229, 120, 60, 0.18);
-  --dx-frame: linear-gradient(180deg, #343434, #1c1c1c);   /* was light stone */
-  --dx-frame-ring: rgba(255, 255, 255, 0.06);              /* was rgba(0,0,0,.08) */
-  --dx-frame-shadow: rgba(0, 0, 0, 0.35);
-  --dx-open-shadow: rgba(0, 0, 0, 0.35);
+  --dx-floor: #f6f4f0;
+  --dx-floor-line: rgba(0, 0, 0, 0.1);
+  --dx-skirt: linear-gradient(180deg, #f4f2ee, #e6e2dc);
+  --dx-glow: rgba(232, 130, 90, 0.85);
+  --dx-frame: linear-gradient(180deg, #ffffff, #e9e5df);
+  --dx-frame-ring: rgba(0, 0, 0, 0.07);
+  --dx-frame-shadow: rgba(0, 0, 0, 0.22);
+  --dx-room: radial-gradient(90% 70% at 50% 40%, #ffffff, #f3f0eb);
+  --dx-room-shadow: rgba(0, 0, 0, 0.08);
+  --dx-open-shadow: rgba(0, 0, 0, 0.3);
   --dx-title: #1a1717;
   --dx-kicker: #6f6963;
   --dx-li: #3a3535;
-  --dx-check-bg: #6f6963;
+  --dx-check-bg: #5a3f55;
   --dx-check-fg: #fff;
   --dx-hint: #7a746e;
+  --dx-floor-h: 6px;
+  /* door width, and how much taller than the 210x470 ratio the door is.
+     +120px = the height the old bottom padding used to take, so the section keeps its size */
+  --dx-w: clamp(150px, 17vw, 210px);
+  --dx-extra: 120px;
 }
 html[data-mode="dark"] .dx {
   --dx-bg: radial-gradient(120% 80% at 50% 0%, #1d1d1d 0%, #121212 70%);
   --dx-fg: #ececec;
-  --dx-eyebrow: #9a9a9a;
   --dx-h2: #f3f3f3;
-  --dx-glow: rgba(120, 62, 22, 0.28);
+  --dx-floor: #181818;
+  --dx-floor-line: rgba(255, 255, 255, 0.06);
+  --dx-skirt: linear-gradient(180deg, #202020, #181818);
+  --dx-glow: rgba(120, 62, 22, 0.5);
   --dx-frame: linear-gradient(180deg, #343434, #1c1c1c);
   --dx-frame-ring: rgba(255, 255, 255, 0.06);
   --dx-frame-shadow: rgba(0, 0, 0, 0.5);
+  --dx-room: radial-gradient(90% 70% at 50% 40%, #0b0b0b, #000);
+  --dx-room-shadow: #000;
   --dx-open-shadow: rgba(0, 0, 0, 0.6);
   --dx-title: #f1f1f1;
   --dx-kicker: #8d8d8d;
@@ -38,22 +51,45 @@ html[data-mode="dark"] .dx {
 .dx {
   position: relative;
   overflow: hidden;
-  padding: 120px 0 150px;
+  padding: 96px 0 0 !important; /* no bottom padding: doors stand flush on the section's end */
   background: var(--dx-bg);
   color: var(--dx-fg);
   text-align: center;
 }
-/* warm floor glow */
+/* thin floor line at the very bottom, with a warm glow fading in from the left */
 .dx::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 28%;
-  background: linear-gradient(to bottom, transparent, var(--dx-glow));
+  height: var(--dx-floor-h);
+  background: linear-gradient(90deg, var(--dx-glow) 0%, transparent 28%), var(--dx-floor);
   pointer-events: none;
+  z-index: 0;
 }
-.dx .eyebrow { color: var(--dx-eyebrow); }
-.dx .h2 { color: var(--dx-h2); margin-bottom: 72px; }
+/* skirting board running along the wall behind the doors */
+.dx::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24px;
+  background: var(--dx-skirt);
+  border-top: 1px solid var(--dx-floor-line);
+  pointer-events: none;
+  z-index: 0;
+}
+.dx .shell {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  /* the camera zoom on click scales the whole scene */
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.dx .h2 {
+  color: var(--dx-h2);
+  margin-bottom: 56px;
+  white-space: nowrap; /* single line */
+}
 
 /* ---------- Row ---------- */
 .dx__row {
@@ -67,19 +103,35 @@ html[data-mode="dark"] .dx {
 
 .dx-slot {
   position: relative;
-  width: clamp(150px, 17vw, 210px);
-  transition: opacity 0.5s ease, filter 0.5s ease, transform 0.65s cubic-bezier(0.6, 0, 0.3, 1);
+  width: var(--dx-w);
+  transition: opacity 0.5s ease, filter 0.5s ease;
 }
+/* others ghost out while one is hovered; on click has-active is removed so they return to colour */
 .dx__row.has-active .dx-slot:not(.is-active) {
-  opacity: 0.12;
-  filter: blur(2px);
+  opacity: 0.1;
+  filter: blur(1.5px);
 }
 
 .dx-stage {
   position: relative;
-  aspect-ratio: 210 / 470;
   width: 100%;
+  /* 470/210 ratio + extra height, so the doors grow downwards to the section end */
+  height: calc(var(--dx-w) * 2.238 + var(--dx-extra));
 }
+/* stone plinth blocks at the foot of the surround */
+.dx-stage::before,
+.dx-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 28px;
+  height: 24px;
+  background: var(--dx-frame);
+  box-shadow: 0 0 0 1px var(--dx-frame-ring);
+  z-index: 0;
+}
+.dx-stage::before { left: -18px; }
+.dx-stage::after { right: -18px; }
 
 /* ---------- Door ---------- */
 .dx-door {
@@ -102,13 +154,13 @@ html[data-mode="dark"] .dx {
   box-shadow: inset 0 0 0 2px var(--dx-frame-ring), 0 30px 50px var(--dx-frame-shadow);
 }
 
-/* dark room behind the door */
+/* room behind the door (bright) */
 .dx-room {
   position: absolute;
   inset: 0;
   border-radius: 999px 999px 0 0;
-  background: radial-gradient(90% 70% at 50% 40%, #0b0b0b, #000);
-  box-shadow: inset 0 0 40px #000;
+  background: var(--dx-room);
+  box-shadow: inset 0 0 40px var(--dx-room-shadow);
 }
 
 /* the swinging leaf, hinged on the left */
@@ -122,13 +174,30 @@ html[data-mode="dark"] .dx {
   backface-visibility: hidden;
   background-color: var(--c);
   background-image:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 8px),
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.3));
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.2);
 }
+/* recessed arched panel inside the leaf */
+.dx-leaf::before {
+  content: "";
+  position: absolute;
+  inset: 7% 9% 6%;
+  border-radius: 999px 999px 0 0;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+/* hover: the door only cracks open */
 .dx-door.is-open .dx-leaf {
-  transform: rotateY(-62deg);
-  box-shadow: 14px 0 40px var(--dx-open-shadow), inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+  transform: rotateY(-12deg);
+  box-shadow: 8px 0 24px var(--dx-open-shadow), inset 0 0 0 3px rgba(0, 0, 0, 0.2);
+}
+/* click: it swings wide open */
+.dx-slot.is-entering .dx-door.is-open .dx-leaf {
+  transform: rotateY(-68deg);
+  transition-duration: 0.7s;
+  box-shadow: 14px 0 40px var(--dx-open-shadow), inset 0 0 0 3px rgba(0, 0, 0, 0.2);
 }
 
 /* brass nameplate */
@@ -185,38 +254,32 @@ html[data-mode="dark"] .dx {
   box-shadow: 0 0 0 2px #c59a45;
 }
 
-/* "Click to enter" tag: sits outside the swinging leaf so it stays flat and readable */
+/* "Click to enter": small dark pill at the foot of the door, outside the swinging leaf so it stays flat */
 .dx-enter {
   position: absolute;
-  left: 50%;
-  bottom: -52px;
-  translate: -50% 6px;
+  right: -14px;
+  bottom: 7%;
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  padding: 7px 12px;
   border-radius: 999px;
-  font: 600 12px / 1 system-ui, sans-serif;
-  letter-spacing: 0.02em;
-  color: #2a1f08;
+  font: 500 11px / 1 system-ui, sans-serif;
+  color: #fff;
   white-space: nowrap;
-  background: linear-gradient(180deg, #f0d791, #c59a45);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  background: #141414;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   opacity: 0;
+  translate: 0 4px;
   pointer-events: none;
   transition: opacity 0.3s ease 0.25s, translate 0.3s ease 0.25s;
 }
-.dx-enter i { font-style: normal; transition: transform 0.3s ease; }
-.dx-slot.is-active .dx-enter { opacity: 1; translate: -50% 0; }
-.dx-slot.is-active .dx-enter i { transform: translateX(3px); }
-.dx-slot.is-entering .dx-enter { opacity: 0; }
+.dx-slot.is-active .dx-enter { opacity: 1; translate: 0 0; }
+.dx-slot.is-entering .dx-enter { opacity: 0; transition-delay: 0s; }
 
 /* ---------- Info beside the open door ---------- */
 .dx-info {
   position: absolute;
   top: 28%;
-  left: calc(100% + 40px);
+  left: calc(100% + 72px);
   width: 300px;
   text-align: left;
   opacity: 0;
@@ -227,10 +290,11 @@ html[data-mode="dark"] .dx {
 }
 .dx-slot.is-flip .dx-info {
   left: auto;
-  right: calc(100% + 40px);
+  right: calc(100% + 72px);
   translate: 12px 0;
 }
 .dx-slot.is-active .dx-info { opacity: 1; translate: 0 0; }
+.dx-slot.is-entering .dx-info { opacity: 0; transition-delay: 0s; }
 
 .dx-info h3 {
   margin: 0 0 6px;
@@ -267,25 +331,15 @@ html[data-mode="dark"] .dx {
   background: var(--dx-check-bg);
 }
 
-/* ---------- Zoom into the door on click ---------- */
-.dx-slot.is-entering {
-  transform: scale(5) translateY(8%);
-  z-index: 10;
-}
-.dx-slot.is-entering .dx-info { opacity: 0; }
-
-.dx__hint {
-  position: relative;
-  z-index: 1;
-  margin-top: 64px;
-  font-size: 13px;
-  color: var(--dx-hint);
-}
+/* ---------- Camera zoom on click: the whole scene scales towards the open door ---------- */
+.dx.is-zooming .shell { transform: scale(4.5); }
 
 /* ---------- Mobile: 2 x 2 grid, info under the door ---------- */
 @media (max-width: 760px) {
+  .dx { --dx-w: 150px; --dx-extra: 40px; }
+  .dx .h2 { white-space: normal; }
   .dx__row { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 24px; justify-items: center; }
-  .dx-slot { width: min(150px, 100%); }
+  .dx-slot { width: min(var(--dx-w), 100%); }
   .dx-info,
   .dx-slot.is-flip .dx-info {
     position: static;
@@ -297,11 +351,11 @@ html[data-mode="dark"] .dx {
     transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease;
   }
   .dx-slot.is-active .dx-info { max-height: 220px; margin-top: 18px; }
-  .dx-enter { bottom: 8%; font-size: 11px; padding: 8px 12px; }
+  .dx-enter { bottom: 8%; right: 4px; font-size: 10px; padding: 6px 10px; }
   .dx-info li { font-size: 12px; }
-  .dx-slot.is-entering { transform: scale(2.2); }
+  .dx.is-zooming .shell { transform: scale(2.4); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dx-slot, .dx-leaf, .dx-info, .dx-enter { transition: none; }
+  .dx-slot, .dx-leaf, .dx-info, .dx-enter, .dx .shell { transition: none; }
 }

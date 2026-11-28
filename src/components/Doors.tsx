@@ -16,11 +16,15 @@ type DoorData = (typeof DOORS)[number] & {
 
 // Muted door colours: navy, plum, sage, rust
 const PALETTE = [
-  { c: "#1f2f52", d: "#0f1830" },
-  { c: "#4a2f45", d: "#25141f" },
+  { c: "#1d2b4a", d: "#0f1830" },
+  { c: "#3f2a3a", d: "#25141f" },
   { c: "#5f7560", d: "#334234" },
   { c: "#9a4a2c", d: "#5a2514" },
 ];
+
+// Timing of the click sequence (ms): door swings wide -> camera zooms in -> navigate
+const ZOOM_START = 550;
+const NAVIGATE_AT = 1450;
 
 type Props = {
   /** Called after the zoom-in animation. Defaults to setting location.hash = door id. */
@@ -30,11 +34,14 @@ type Props = {
 export default function Doors({ onEnter }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const [entering, setEntering] = useState<string | null>(null);
+  const [zooming, setZooming] = useState(false);
+  const [origin, setOrigin] = useState("50% 50%");
   const pointer = useRef<string>("mouse");
-  const timer = useRef<number | undefined>(undefined);
+  const timers = useRef<number[]>([]);
   const rowRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
   // Touch: tapping outside the row closes the open door
   useEffect(() => {
@@ -47,39 +54,46 @@ export default function Doors({ onEnter }: Props) {
     return () => document.removeEventListener("pointerdown", away);
   }, []);
 
-  const enter = (id: string) => {
+  const enter = (id: string, slot: HTMLElement | null) => {
+    // zoom towards the centre of the door that was clicked
+    if (slot && shellRef.current) {
+      const s = slot.getBoundingClientRect();
+      const r = shellRef.current.getBoundingClientRect();
+      setOrigin(`${s.left - r.left + s.width / 2}px ${s.top - r.top + s.height * 0.55}px`);
+    }
     setEntering(id);
-    timer.current = window.setTimeout(() => {
-      if (onEnter) onEnter(id);
-      else window.location.hash = `/work/${id}`;
-      setEntering(null);
-      setActive(null);
-    }, 650);
+
+    timers.current.push(window.setTimeout(() => setZooming(true), ZOOM_START));
+    timers.current.push(
+      window.setTimeout(() => {
+        if (onEnter) onEnter(id);
+        else window.location.hash = `/work/${id}`;
+        setEntering(null);
+        setZooming(false);
+        setActive(null);
+      }, NAVIGATE_AT)
+    );
   };
 
-  const click = (id: string) => {
+  const click = (id: string, slot: HTMLElement | null) => {
     if (entering) return;
     // touch: first tap opens the door, second tap enters
     if (pointer.current === "touch" && active !== id) {
       setActive(id);
       return;
     }
-    enter(id);
+    enter(id, slot);
   };
 
   return (
-    <section className="dx" id="work">
-      <div className="shell">
-        <p className="eyebrow">My work, one door per skill</p>
-        <h2 className="h2">
-          Magic happens
-          <br />
-          behind the doors
-        </h2>
+    <section className={`dx ${zooming ? "is-zooming" : ""}`} id="work">
+      <div className="shell" ref={shellRef} style={{ transformOrigin: origin }}>
+        <h2 className="h2">Magic happens behind the doors</h2>
 
         <div
           ref={rowRef}
-          className={`dx__row ${active || entering ? "has-active" : ""}`}
+          // other doors fade only while one is hovered; they come back to full colour on click
+          className={`dx__row ${active && !entering ? "has-active" : ""}`}
           onMouseLeave={() => pointer.current === "mouse" && !entering && setActive(null)}
         >
           {(DOORS as DoorData[]).map((d, i) => {
@@ -109,7 +123,7 @@ export default function Doors({ onEnter }: Props) {
                     onKeyDown={() => (pointer.current = "mouse")}
                     onFocus={() => !entering && setActive(d.id)}
                     onBlur={() => pointer.current === "mouse" && setActive(null)}
-                    onClick={() => click(d.id)}
+                    onClick={(e) => click(d.id, e.currentTarget.closest(".dx-slot"))}
                     aria-expanded={isOpen}
                     aria-label={`${d.title} — open door`}
                   >
@@ -122,7 +136,7 @@ export default function Doors({ onEnter }: Props) {
                     </span>
                   </button>
                   <span className="dx-enter" aria-hidden="true">
-                    Click to enter <i>→</i>
+                    Click to enter
                   </span>
                 </div>
 
@@ -139,9 +153,9 @@ export default function Doors({ onEnter }: Props) {
             );
           })}
         </div>
-
-        <p className="dx__hint">Hover a door to peek inside · tap on touch screens</p>
       </div>
+
+      <p className="dx__hint">Hover a door to peek inside · tap on touch screens</p>
     </section>
   );
 }
