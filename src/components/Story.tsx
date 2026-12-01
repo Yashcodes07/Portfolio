@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data";
 import "./Story.css";
+import AboutClothesline from "./AboutClothesline";
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+
+// horizontal position (0-1) of the clock + the point the star streaks fly out of.
+// Keep in sync with --clk-x in Story.css (desktop: 24%, mobile: 50%).
+const CLK_X = 0.24;
 
 export default function Story() {
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const cvs = useRef<HTMLCanvasElement>(null);
+  const amb = useRef<HTMLDivElement>(null);
   const vel = useRef(0); // raw scroll velocity in px/ms, signed (down = positive)
   const cols = useRef({ c1: "229,65,45", c2: "63,124,224" });
   const [ch, setCh] = useState(0);
@@ -77,7 +83,19 @@ export default function Story() {
     };
   }, []);
 
-  /* ---------- warp tunnel: stars + time rings, speed follows your scroll ---------- */
+  /* ---------- hide the clock + warp layer as soon as the story section leaves the screen ---------- */
+  useEffect(() => {
+    const section = root.current;
+    const layer = amb.current;
+    if (!section || !layer) return;
+    const io = new IntersectionObserver(([e]) => {
+      layer.style.visibility = e.isIntersecting ? "visible" : "hidden";
+    });
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+
+  /* ---------- warp tunnel: star streaks, speed follows your scroll ---------- */
   useEffect(() => {
     const canvas = cvs.current;
     const section = root.current;
@@ -93,10 +111,9 @@ export default function Story() {
       r: 0.12 + Math.random() * 1.1,
       z: z ?? 0.04 + Math.random() * 0.96,
     });
-    const stars: Star[] = Array.from({ length: small ? 90 : 170 }, () => mk());
-    const rings: number[] = [0.95, 0.76, 0.58, 0.42, 0.28, 0.17];
+    const stars: Star[] = Array.from({ length: small ? 55 : 110 }, () => mk());
 
-    let W = 1, H = 1, raf = 0, last = 0, visible = false, v = 0;
+    let W = 1, H = 1, fx = CLK_X, raf = 0, last = 0, visible = false, v = 0;
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
@@ -105,6 +122,7 @@ export default function Story() {
       H = Math.max(1, Math.round(r.height * dpr));
       canvas.width = W;
       canvas.height = H;
+      fx = window.innerWidth < 760 ? 0.5 : CLK_X;
     };
 
     const frame = (t: number) => {
@@ -118,26 +136,10 @@ export default function Story() {
       v += (Math.max(-3, Math.min(3, vel.current)) - v) * 0.08;
       const speed = 0.00007 + v * 0.0005; // z units per ms (negative = rewinding)
 
-      const cx = W / 2, cy = H / 2, k = Math.min(W, H) * 0.25;
+      const cx = W * fx, cy = H / 2, k = Math.min(W, H) * 0.25;
       const { c1, c2 } = cols.current;
       ctx.clearRect(0, 0, W, H);
       ctx.lineCap = "round";
-
-      // time rings
-      const base = Math.min(W, H) * 0.06;
-      for (let i = 0; i < rings.length; i++) {
-        rings[i] -= speed * dt;
-        if (rings[i] < 0.05) rings[i] = 1;
-        else if (rings[i] > 1.02) rings[i] = 0.06;
-        const z = rings[i];
-        const rad = base / z;
-        const alpha = Math.max(0, Math.min(0.5, (1 - z) * 0.9)) * (z < 0.12 ? z / 0.12 : 1);
-        ctx.strokeStyle = `rgba(${i % 2 ? c2 : c1},${alpha.toFixed(3)})`;
-        ctx.lineWidth = (1 + (1 - z) * 2.2) * (W / 1400 + 0.6);
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.stroke();
-      }
 
       // star streaks
       const tail = Math.max(-0.5, Math.min(0.5, speed * 150));
@@ -184,86 +186,91 @@ export default function Story() {
   const spin = prog * 900; // minute hand: 2.5 full turns backwards over the whole story
 
   return (
-    <section
-      className="story"
-      id="story"
-      ref={root}
-      style={{ ["--c1" as string]: c.c1, ["--c2" as string]: c.c2, ["--p" as string]: prog }}
-    >
-      <div className="story__amb" aria-hidden="true">
-        <canvas className="story__warp" ref={cvs} />
-        <svg className="story__clk" viewBox="0 0 200 200">
-          <g transform="translate(100 100)">
-            <circle r="96" className="clk-ring" />
-            <circle r="90" className="clk-ring clk-ring--thin" />
-            {Array.from({ length: 60 }).map((_, i) => (
-              <line
-                key={i}
-                x1="0"
-                x2="0"
-                y1={i % 5 ? -85 : -81}
-                y2="-89"
-                transform={`rotate(${i * 6})`}
-                className={i % 5 ? "clk-tick" : "clk-tick clk-tick--major"}
-              />
-            ))}
-            <line className="clk-hand clk-hand--hr" x1="0" y1="6" x2="0" y2="-50" transform={`rotate(${-spin / 12})`} />
-            <line className="clk-hand clk-hand--min" x1="0" y1="8" x2="0" y2="-76" transform={`rotate(${-spin})`} />
-            <circle r="3" className="clk-pin" />
-          </g>
-        </svg>
-        <div className="story__flash" key={ch} />
-      </div>
+    <>
+      <section
+        className="story"
+        id="story"
+        ref={root}
+        style={{ ["--c1" as string]: c.c1, ["--c2" as string]: c.c2, ["--p" as string]: prog }}
+      >
+        <div className="story__amb" aria-hidden="true" ref={amb} style={{ ["--clk-x" as string]: `${CLK_X * 100}%` }}>
+          <canvas className="story__warp" ref={cvs} />
+          <svg className="story__clk" viewBox="0 0 200 200">
+            <g transform="translate(100 100)">
+              <circle r="96" className="clk-ring" />
+              <circle r="90" className="clk-ring clk-ring--thin" />
+              {Array.from({ length: 12 }).map((_, i) => (
+                <line
+                  key={i}
+                  x1="0"
+                  x2="0"
+                  y1="-81"
+                  y2="-89"
+                  transform={`rotate(${i * 30})`}
+                  className="clk-tick clk-tick--major"
+                />
+              ))}
+              <line className="clk-hand clk-hand--hr" x1="0" y1="6" x2="0" y2="-50" transform={`rotate(${-spin / 12})`} />
+              <line className="clk-hand clk-hand--min" x1="0" y1="8" x2="0" y2="-76" transform={`rotate(${-spin})`} />
+              <circle r="3" className="clk-pin" />
+            </g>
+          </svg>
+          <div className="story__flash" key={ch} />
+        </div>
 
-      <div className="shell story__stage">
-        <div className="story__clock">
-          <p className="eyebrow">My story</p>
-          <h2 className="story__h">
-            Let's go back
-            <br />
-            in time.
-          </h2>
-          <div className="story__yr" aria-label={c.year}>
-            {c.year.split("").map((digit, k) => (
-              <span className="dg" key={k}>
-                <span className="dg__c" style={{ ["--d" as string]: Number(digit) + 10 }}>
-                  {Array.from({ length: 30 }).map((_, n) => (
-                    <i key={n}>{n % 10}</i>
-                  ))}
+        <div className="shell story__stage">
+          <div className="story__clock">
+            <p className="eyebrow">My story</p>
+            <h2 className="story__h">
+              Let's go back
+              <br />
+              in time.
+            </h2>
+            <div className="story__yr" aria-label={c.year}>
+              {c.year.split("").map((digit, k) => (
+                <span className="dg" key={k}>
+                  <span className="dg__c" style={{ ["--d" as string]: Number(digit) + 10 }}>
+                    {Array.from({ length: 30 }).map((_, n) => (
+                      <i key={n}>{n % 10}</i>
+                    ))}
+                  </span>
                 </span>
+              ))}
+            </div>
+            <p className="story__when">{c.when}</p>
+            <div className="story__meter tnum">
+              <span>{String(ch + 1).padStart(2, "0")}</span>
+              <span className="story__of">/ {String(CHAPTERS.length).padStart(2, "0")}</span>
+              <span className="story__bar">
+                <b />
               </span>
-            ))}
+            </div>
           </div>
-          <p className="story__when">{c.when}</p>
-          <div className="story__meter tnum">
-            <span>{String(ch + 1).padStart(2, "0")}</span>
-            <span className="story__of">/ {String(CHAPTERS.length).padStart(2, "0")}</span>
-            <span className="story__bar">
-              <b />
-            </span>
+          <div className="story__line">
+            <div className="story__rail">
+              <b style={{ height: `${prog * 100}%` }} />
+              <span className="story__dot" style={{ top: `${prog * 100}%` }} />
+            </div>
+            <ul className="story__list" ref={list}>
+              {CHAPTERS.map((x, i) => (
+                <li key={x.when} className={`ch ${i === ch ? "on" : ""}`}>
+                  <p className="ch__date">{x.when}</p>
+                  <h3 className="ch__t">{x.title}</h3>
+                  <p className="ch__org">{x.org}</p>
+                  <ul className="ch__b">
+                    {x.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        <div className="story__line">
-          <div className="story__rail">
-            <b style={{ height: `${prog * 100}%` }} />
-            <span className="story__dot" style={{ top: `${prog * 100}%` }} />
-          </div>
-          <ul className="story__list" ref={list}>
-            {CHAPTERS.map((x, i) => (
-              <li key={x.when} className={`ch ${i === ch ? "on" : ""}`}>
-                <p className="ch__date">{x.when}</p>
-                <h3 className="ch__t">{x.title}</h3>
-                <p className="ch__org">{x.org}</p>
-                <ul className="ch__b">
-                  {x.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+      </section>
+
+      {/* About: scroll-pinned clothesline photo gallery, directly below the story */}
+      <AboutClothesline />
+    </>
   );
 }
