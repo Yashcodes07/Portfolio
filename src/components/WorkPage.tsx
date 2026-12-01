@@ -262,7 +262,7 @@ export default function WorkPage({ id, onClose }: { id: string; onClose: () => v
             AI products, web interfaces, ML systems or technical writing — tell me what you need and
             I'll reply within a day.
           </p>
-          <a className="wp-btn" href="mailto:hello@example.com">
+          <a className="wp-btn" href="mailto:yashk40491@gmail.com">
             Hire me <span>→</span>
           </a>
 
