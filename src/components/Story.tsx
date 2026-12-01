@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data";
 import "./Story.css";
 import AboutClothesline from "./AboutClothesline";
+import AboutSplit from "./AboutSplit";
+
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -270,6 +272,8 @@ export default function Story() {
       </section>
 
       {/* About: scroll-pinned clothesline photo gallery, directly below the story */}
+       <AboutSplit />
+
       <AboutClothesline />
     </>
   );

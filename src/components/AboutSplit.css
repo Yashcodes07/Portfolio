@@ -1,0 +1,95 @@
+/* ===== About: scroll-driven split reveal ===== */
+
+.abs {
+  --abs-bg: #eeeae5;      /* match the bottom of your Story section if a seam shows */
+  --abs-fg: #161413;
+  --abs-scene: #141211;   /* must equal --cl-bg in AboutClothesline.css */
+  position: relative;
+  z-index: 5;
+  isolation: isolate;     /* keeps the blend-mode title inside this section */
+  height: 260vh;          /* scroll distance of the effect: raise = slower */
+  background: var(--abs-bg);
+}
+:root[data-mode="dark"] .abs {
+  --abs-bg: #1c1a18;
+  --abs-fg: #e8e4dc;
+}
+
+.abs__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* the dark window that opens from the centre */
+.abs__scene {
+  position: absolute;
+  inset: 0;
+  background: var(--abs-scene);
+  clip-path: inset(50% round 28px);
+  will-change: clip-path;
+  overflow: hidden;
+}
+
+/* spotlight cone from the top centre */
+.abs__beam {
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(
+      from 160deg at 50% -6%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.34) 20deg,
+      rgba(255, 255, 255, 0) 40deg,
+      rgba(255, 255, 255, 0) 360deg
+    ),
+    radial-gradient(60% 40% at 50% 100%, rgba(255, 255, 255, 0.1), transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  filter: blur(10px);
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* white + difference = dark on the light bg, light on the dark window */
+.abs__title {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 0.22em;
+  margin: 0;
+  font-size: clamp(56px, 16vw, 260px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.abs__w {
+  display: block;
+  will-change: transform;
+}
+
+.abs__hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--abs-fg);
+  opacity: 0.55;
+}
+
+/* reduced motion: skip the effect entirely */
+@media (prefers-reduced-motion: reduce) {
+  .abs { display: none; }
+}

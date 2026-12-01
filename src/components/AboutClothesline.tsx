@@ -12,9 +12,11 @@ const PHOTOS = [
   { src: "/about/6.png", alt: "Yash, photo 6", tilt: 2 },
   { src: "/about/3.jpeg", alt: "Yash, photo 3", tilt: -2 },
   { src: "/about/5.png", alt: "Yash, photo 5", tilt: -3 },
+  { src: "/about/10.png", alt: "Yash, photo 10", tilt: -3 },
   { src: "/about/1.jpeg", alt: "Yash, photo 1", tilt: -3 },
    { src: "/about/7.png", alt: "Yash, photo 7", tilt: -3 },
    { src: "/about/8.png", alt: "Yash, photo 8", tilt: 2 },
+    { src: "/about/11.png", alt: "Yash, photo 11", tilt: 2 },
    { src: "/about/9.png", alt: "Yash, photo9", tilt: -3 }
 ];
 
