@@ -100,6 +100,8 @@ export default function App() {
 
       <footer className="sf" id="contact">
         <div className="shell">
+          <div className="sf__top">
+          <div>
           <p className="eyebrow">Available for new work</p>
           <h2 className="sf__h">Need something built?<br /><span>Let's make it happen.</span></h2>
           <p className="sf__p">AI products, web interfaces, ML systems or technical writing — tell me what you need and I'll reply within a day.</p>
@@ -111,6 +113,13 @@ export default function App() {
             Hire me <span className="btn__arr">→</span>
           </a>
             <a className="btn" href="#work">See my work</a>
+          </div>
+          </div>
+          <aside className="sf__aside" aria-label="Contact details">
+            <h3>Say hello</h3>
+            <a className="sf__mail" href="mailto:yashk40491@gmail.com">yashk40491@gmail.com</a>
+            <p>Tell me what you're building. I reply within a day.</p>
+          </aside>
           </div>
           <div className="sf__cols">
             <div><h4>Work</h4><a href="#work">Web & UI/UX</a><a href="#work">ML Engineering</a><a href="#work">LLM & AI</a><a href="#work">Technical writing</a></div>

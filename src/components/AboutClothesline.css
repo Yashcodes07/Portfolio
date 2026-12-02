@@ -8,16 +8,22 @@
   /* palette: dark panel like your Graphic Design section; switch with tone="light" */
   --cl-bg: #141211;
   --cl-fg: #e8e4dc;
-  --cl-muted: rgba(232, 228, 220, 0.55);
+  --cl-muted: rgba(232, 228, 220, 0.75);
   --cl-line: rgba(232, 228, 220, 0.3);
-  --cl-pad: clamp(20px, 5vw, 64px);
+  --cl-strong: #ffffff;   /* first About paragraph */
+  --cl-soft: #c4c0b8;     /* 2nd + 3rd paragraphs (>= #bbb) */
+  /* left/right edge of the page's .shell content, so photos line up with the heading */
+  --cl-gutter: calc(max(0px, (100vw - 92rem) / 2) + 3rem);
+  --cl-hsize: clamp(40px, 6.5vw, 92px);
 }
 .cl--light {
   --cl-bg: #eeeae5; /* your theme-color */
   background: #eeeae5;
   --cl-fg: #161413;
-  --cl-muted: rgba(22, 20, 19, 0.55);
+  --cl-muted: rgba(22, 20, 19, 0.72);
   --cl-line: rgba(22, 20, 19, 0.3);
+  --cl-strong: #000000;
+  --cl-soft: #4a4642;
 }
 
 .cl__pin {
@@ -28,6 +34,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  box-sizing: border-box;
+  padding: 5rem 0 3.5rem; /* clear the fixed header above and the progress bar below */
   overflow: hidden;
   background: var(--cl-bg);
   color: var(--cl-fg);
@@ -36,12 +44,15 @@
 .cl__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(20px, 5vw, 80px);
-  align-items: end;
+  column-gap: clamp(20px, 5vw, 80px);
+  row-gap: 12px;
+  align-items: start;   /* both columns hang from the same top line */
 }
+.cl .cl__eyebrow { grid-column: 1 / -1; color: var(--cl-muted); font-size: 0.9375rem; }
+.cl .cl__eyebrow::before { background: var(--cl-muted); }
 .cl__h {
-  margin: 12px 0 0;
-  font-size: clamp(40px, 6.5vw, 92px);
+  margin: 0;
+  font-size: var(--cl-hsize);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -60,18 +71,20 @@
   padding: 6px 12px;
   border: 1px solid var(--cl-line);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--cl-muted);
 }
 
+/* top of the copy = cap-height of the heading beside it (line-height 1 => cap top sits ~.14em down) */
+.cl__copy { padding-top: calc(var(--cl-hsize) * 0.14); }
 .cl__copy p {
   margin: 0 0 12px;
   max-width: 56ch;
-  color: var(--cl-muted);
-  font-size: clamp(13px, 1.15vw, 17px);
+  color: var(--cl-soft);
+  font-size: clamp(15px, 1.25vw, 18px);
   line-height: 1.55;
 }
-.cl__copy p:first-child { color: var(--cl-fg); }
+.cl__copy p:first-child { color: var(--cl-strong); margin-top: 0; }
 
 /* the moving track */
 .cl__track {
@@ -81,7 +94,7 @@
   gap: clamp(28px, 4vw, 56px);
   width: max-content;
   margin-top: clamp(20px, 4vh, 44px);
-  padding: 40px var(--cl-pad) 0;
+  padding: 40px var(--cl-gutter) 0;
   will-change: transform;
 }
 
@@ -129,14 +142,14 @@
 
 .cl__end {
   flex: none;
-  width: 20vw;
+  width: 0;   /* track's right padding (= --cl-gutter) is the end margin */
 }
 
 /* progress */
 .cl__prog {
   position: absolute;
-  left: var(--cl-pad);
-  right: var(--cl-pad);
+  left: var(--cl-gutter);
+  right: var(--cl-gutter);
   bottom: 24px;
   display: flex;
   align-items: center;
@@ -156,14 +169,18 @@
 }
 .cl__hint {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--cl-muted);
 }
 
+@media (max-width: 900px) {
+  .cl { --cl-gutter: 1.25rem; }
+}
 @media (max-width: 860px) {
   .cl__head { grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  .cl__copy { padding-top: 0; }
   .cl__copy p:last-child { display: none; }
   .cl__tags { margin-top: 12px; }
 }

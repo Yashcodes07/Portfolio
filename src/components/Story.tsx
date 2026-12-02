@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../data";
 import "./Story.css";
-import AboutClothesline from "./AboutClothesline";
 import AboutSplit from "./AboutSplit";
 
 
@@ -273,8 +272,6 @@ export default function Story() {
 
       {/* About: scroll-pinned clothesline photo gallery, directly below the story */}
        <AboutSplit />
-
-      <AboutClothesline />
     </>
   );
 }

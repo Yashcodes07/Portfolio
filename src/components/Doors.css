@@ -14,11 +14,11 @@
   --dx-room-shadow: rgba(0, 0, 0, 0.08);
   --dx-open-shadow: rgba(0, 0, 0, 0.3);
   --dx-title: #1a1717;
-  --dx-kicker: #6f6963;
+  --dx-kicker: #55504a;
   --dx-li: #3a3535;
   --dx-check-bg: #5a3f55;
   --dx-check-fg: #fff;
-  --dx-hint: #7a746e;
+  --dx-hint: #5f5953;
   --dx-floor-h: 6px;
   /* door width, and how much taller than the 210x470 ratio the door is.
      +120px = the height the old bottom padding used to take, so the section keeps its size */
@@ -40,11 +40,11 @@ html[data-mode="dark"] .dx {
   --dx-room-shadow: #000;
   --dx-open-shadow: rgba(0, 0, 0, 0.6);
   --dx-title: #f1f1f1;
-  --dx-kicker: #8d8d8d;
+  --dx-kicker: #adadad;
   --dx-li: #cfcfcf;
   --dx-check-bg: #8d8d8d;
   --dx-check-fg: #1a1a1a;
-  --dx-hint: #7c7c7c;
+  --dx-hint: #a0a0a0;
 }
 
 /* ---------- Section ---------- */
@@ -260,9 +260,9 @@ html[data-mode="dark"] .dx {
   right: -14px;
   bottom: 7%;
   z-index: 4;
-  padding: 7px 12px;
+  padding: 9px 14px;
   border-radius: 999px;
-  font: 500 11px / 1 system-ui, sans-serif;
+  font: 500 13px / 1 system-ui, sans-serif;
   color: #fff;
   white-space: nowrap;
   background: #141414;
@@ -280,7 +280,7 @@ html[data-mode="dark"] .dx {
   position: absolute;
   top: 28%;
   left: calc(100% + 72px);
-  width: 300px;
+  width: 320px;
   text-align: left;
   opacity: 0;
   translate: -12px 0;
@@ -304,7 +304,7 @@ html[data-mode="dark"] .dx {
 }
 .dx-kicker {
   margin: 0 0 18px;
-  font: 500 11px / 1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  font: 500 13px / 1.4 ui-monospace, "SF Mono", Menlo, monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dx-kicker);
@@ -312,8 +312,9 @@ html[data-mode="dark"] .dx {
 .dx-info ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .dx-info li {
   position: relative;
-  padding-left: 30px;
-  font-size: 14px;
+  padding-left: 32px;
+  font-size: 16px;
+  line-height: 1.4;
   color: var(--dx-li);
 }
 .dx-info li::before {
@@ -321,8 +322,8 @@ html[data-mode="dark"] .dx {
   position: absolute;
   left: 0;
   top: -1px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -351,8 +352,8 @@ html[data-mode="dark"] .dx {
     transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease;
   }
   .dx-slot.is-active .dx-info { max-height: 220px; margin-top: 18px; }
-  .dx-enter { bottom: 8%; right: 4px; font-size: 10px; padding: 6px 10px; }
-  .dx-info li { font-size: 12px; }
+  .dx-enter { bottom: 8%; right: 4px; font-size: 12px; padding: 7px 11px; }
+  .dx-info li { font-size: 14px; }
   .dx.is-zooming .shell { transform: scale(2.4); }
 }
 

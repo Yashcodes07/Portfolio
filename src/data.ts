@@ -1,4 +1,4 @@
-export const ROLES = ["AI Engineer", "Student", "ML Engineer", "UI/UX Designer", "Web Developer", "Technical Writer"];
+export const ROLES = ["AI Engineer", "ML Engineer", "Web Developer", "UI/UX Designer", "Technical Writer", "Student"];
 
 export const DOORS = [
   { id: "web", n: "01", title: "Web & UI/UX", color: "#E5412D", dark: "#8f2418",

@@ -88,8 +88,8 @@ export default function AboutClothesline({ tone = "dark" }: Props) {
     <section className={`cl cl--${tone}`} id="about" ref={root}>
       <div className="cl__pin">
         <div className="shell cl__head">
+          <p className="eyebrow cl__eyebrow">About me</p>
           <div className="cl__intro">
-            <p className="eyebrow">About me</p>
             <h2 className="cl__h">
               Hi, I&apos;m Yash<span className="cl__dot">.</span>
             </h2>

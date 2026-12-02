@@ -1,31 +1,70 @@
-/* ===== About: scroll-driven split reveal ===== */
+/* ===== About: scroll-driven split reveal + beam that carries into the About section ===== */
 
-.abs {
+/*
+ * Layout: .abf is a one-cell grid. The pinned stage and the scrolling flow share the
+ * cell, so the stage stays on screen for the whole length of the wrapper while the
+ * flow (spacer, then the About section) scrolls over it.
+ */
+.abf {
   --abs-bg: #eeeae5;      /* match the bottom of your Story section if a seam shows */
   --abs-fg: #161413;
-  --abs-scene: #141211;   /* must equal --cl-bg in AboutClothesline.css */
+  --abs-scene: #141211;   /* should equal --cl-bg in AboutClothesline.css */
   position: relative;
   z-index: 5;
-  isolation: isolate;     /* keeps the blend-mode title inside this section */
-  height: 260vh;          /* scroll distance of the effect: raise = slower */
-  background: var(--abs-bg);
+  isolation: isolate;     /* paints above Story's effects */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-:root[data-mode="dark"] .abs {
+:root[data-mode="dark"] .abf {
   --abs-bg: #1c1a18;
   --abs-fg: #e8e4dc;
 }
 
 .abs__stage {
+  grid-area: 1 / 1;
+  align-self: start;
   position: sticky;
   top: 0;
+  z-index: 1;
+  min-width: 0;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   display: grid;
   place-items: center;
+  background: var(--abs-bg);
 }
 
-/* the dark window that opens from the centre */
+.abf__flow {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+/* scroll distance of the split animation: raise = slower */
+.abs__spacer {
+  height: 320vh;
+  pointer-events: none;
+}
+
+/* the About section scrolls over the pinned beam, so its own backgrounds must be transparent */
+.abf .cl,
+.abf .cl__pin {
+  background: transparent !important;
+}
+/* brighter muted text + a soft dark halo so everything stays readable where the beam crosses it */
+.abf .cl {
+  --cl-muted: rgba(232, 228, 220, 0.85);
+}
+.abf .cl__h,
+.abf .cl__copy p,
+.abf .cl__tags li,
+.abf .cl .eyebrow {
+  text-shadow: 0 0 14px rgba(20, 18, 17, 0.9), 0 0 3px rgba(20, 18, 17, 0.6);
+}
+
+/* the dark window that opens from the centre, then stays as the backdrop */
 .abs__scene {
   position: absolute;
   inset: 0;
@@ -35,24 +74,84 @@
   overflow: hidden;
 }
 
-/* spotlight cone from the top centre */
+/*
+ * The rig sits at the light source (above the top-right corner) and is rotated
+ * to the beam angle, so beam and person are both laid out along its local "down" axis.
+ * If you change the angle, change BEAM_ANGLE in AboutSplit.tsx too.
+ */
+.abs__rig {
+  position: absolute;
+  left: 80%;
+  top: -8%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* soft, hazy beam: blur lives on the wrapper, the shape is clipped on the cones */
 .abs__beam {
   position: absolute;
-  inset: 0;
-  background:
-    conic-gradient(
-      from 160deg at 50% -6%,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.34) 20deg,
-      rgba(255, 255, 255, 0) 40deg,
-      rgba(255, 255, 255, 0) 360deg
-    ),
-    radial-gradient(60% 40% at 50% 100%, rgba(255, 255, 255, 0.1), transparent 70%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  filter: blur(10px);
+  left: -45vmax;
+  top: 0;
+  width: 90vmax;
+  height: 150vmax;
+  filter: blur(14px);
   opacity: 0;
   will-change: opacity;
+}
+.abs__cone {
+  position: absolute;
+  inset: 0;
+  display: block;
+  clip-path: polygon(48.5% 0, 51.5% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.42) 40%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+}
+/* brighter, narrower core down the middle of the beam */
+.abs__cone--core {
+  clip-path: polygon(49.4% 0, 50.6% 0, 78% 100%, 22% 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.3) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* the glowing person, floating in the beam */
+.abs__person {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: clamp(240px, 28vw, 460px);
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.5));
+  will-change: transform, opacity;
+}
+.abs__person svg,
+.abs__person img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* limp sway: arms swing from the shoulder, legs from the hip */
+.abs__arm {
+  transform-origin: 125px 86px;
+  animation: abs-sway 3.2s ease-in-out infinite alternate;
+}
+.abs__leg {
+  transform-origin: 255px 88px;
+  animation: abs-sway 4.1s ease-in-out infinite alternate-reverse;
+}
+@keyframes abs-sway {
+  from { transform: rotate(-3.5deg); }
+  to   { transform: rotate(3.5deg); }
 }
 
 /* white + difference = dark on the light bg, light on the dark window */
@@ -89,7 +188,9 @@
   opacity: 0.55;
 }
 
-/* reduced motion: skip the effect entirely */
+/* reduced motion: skip the effect, just show the About section on its dark background */
 @media (prefers-reduced-motion: reduce) {
-  .abs { display: none; }
+  .abs__stage,
+  .abs__spacer { display: none; }
+  .abf { background: var(--abs-scene); }
 }

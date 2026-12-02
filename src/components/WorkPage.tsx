@@ -20,6 +20,7 @@ function Device({ p }: { p: Project }) {
   const kind = p.device ?? "monitor";
   const vid = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false); // true once frames are really on screen
   const useVideo = !!p.video && !failed;
 
   useEffect(() => {
@@ -36,10 +37,30 @@ function Device({ p }: { p: Project }) {
     return () => io.disconnect();
   }, [useVideo]);
 
+  // preload: start buffering the whole video when its card is about one screen away
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          v.preload = "auto";
+          io.disconnect();
+        }
+      },
+      { root: v.closest(".wp"), rootMargin: "100% 0px 100% 0px" }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [useVideo]);
+
   const media = useVideo ? (
+    <>
+    {/* poster is a real image underneath, so the screen is never black while the video loads */}
+    {p.shot && <img className="wp-dev__poster" src={p.shot} alt="" aria-hidden="true" decoding="async" />}
     <video
       ref={vid}
-      className="wp-dev__video"
+      className={`wp-dev__video ${playing ? "is-on" : ""}`}
       src={p.video}
       poster={p.shot}
       muted
@@ -49,6 +70,7 @@ function Device({ p }: { p: Project }) {
       disablePictureInPicture
       aria-label={`${p.title} screen recording`}
       onCanPlay={(e) => syncVideo(e.currentTarget)}
+      onPlaying={() => setPlaying(true)}
       onError={(e) => {
         const v = e.currentTarget;
         console.warn(
@@ -59,6 +81,7 @@ function Device({ p }: { p: Project }) {
         setFailed(true);
       }}
     />
+    </>
   ) : p.shot ? (
     <img src={p.shot} alt={`${p.title} screenshot`} loading="lazy" />
   ) : (

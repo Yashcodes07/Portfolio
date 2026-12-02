@@ -9,6 +9,8 @@ export default function Cord({ onToggle, ready = true }: { onToggle: () => void;
   const [show, setShow] = useState(false);
   const shown = useRef(false);
   const kick = useRef<() => void>(() => {});
+  const wiggle = useRef<() => void>(() => {});
+  const touched = useRef(false);
 
   // drop the cord in a moment after the hero has loaded, then give it a little swing
   useEffect(() => {
@@ -16,7 +18,9 @@ export default function Cord({ onToggle, ready = true }: { onToggle: () => void;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t1 = window.setTimeout(() => { shown.current = true; setShow(true); }, reduce ? 0 : SHOW_DELAY);
     const t2 = window.setTimeout(() => kick.current(), reduce ? 0 : SHOW_DELAY + 650);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // one-time hint ~3s after load: a little tug so people notice the cord is pullable
+    const t3 = reduce ? 0 : window.setTimeout(() => { if (!touched.current) wiggle.current(); }, 3000);
+    return () => { clearTimeout(t1); clearTimeout(t2); if (t3) clearTimeout(t3); };
   }, [ready]);
 
   useEffect(() => {
@@ -30,6 +34,8 @@ export default function Cord({ onToggle, ready = true }: { onToggle: () => void;
     const pts = Array.from({ length: N }, (_, i) => ({ x: ax, y: i * L, px: ax, py: i * L }));
     const restY = (N - 1) * L;
     kick.current = () => { for (let i = 1; i < N; i++) pts[i].px += i * 0.25; };
+    // downward tug on the last few links, then it springs back and swings
+    wiggle.current = () => { for (let i = N - 4; i < N; i++) { const k = i - (N - 5); pts[i].py -= k * 1.8; pts[i].px += k * 0.7; } };
     let drag = false, mx = 0, my = 0, maxPull = 0;
 
     const local = (e: PointerEvent) => {
@@ -40,7 +46,7 @@ export default function Cord({ onToggle, ready = true }: { onToggle: () => void;
       if (!shown.current) return;
       local(e);
       const b = pts[N - 1];
-      if (Math.hypot(mx - b.x, my - (b.y + 12)) < 34) { drag = true; maxPull = 0; document.body.style.cursor = "grabbing"; }
+      if (Math.hypot(mx - b.x, my - (b.y + 12)) < 34) { touched.current = true; drag = true; maxPull = 0; document.body.style.cursor = "grabbing"; }
     };
     const move = (e: PointerEvent) => {
       if (!shown.current) return;
